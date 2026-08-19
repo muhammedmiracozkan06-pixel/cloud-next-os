@@ -1,0 +1,6 @@
+{
+  "name": "BJH OS",
+  "description": "BJH OS - Full-featured web-based desktop operating system with Liquid Glass aero effect, realistic context menus, modernized lock screen, harmonic startup chime, full multilingual support, File Manager, Browser, Terminal, and NextPad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
