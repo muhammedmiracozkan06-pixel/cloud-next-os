@@ -16,6 +16,13 @@ import { saveSettingsToIDB, loadSettingsFromIDB, loadFileSystemFromIDB, resetAll
 import { sounds } from '../utils/audio';
 import { computeIntegrity, depsForItems, repairSystemFiles, tx, SysDep } from '../utils/systemIntegrity';
 
+export type RecoveryReason = 'boot' | 'crash' | 'manual';
+export interface RecoveryState {
+  reason: RecoveryReason;
+}
+
+export const MAX_USER_PROCESSES = 25;
+
 export interface SystemDialogState {
   kind: 'confirm' | 'error';
   title: string;
@@ -101,9 +108,12 @@ interface OSContextType {
   dismissSystemDialog: () => void;
   confirmSystemDialog: () => void;
   repairSystem: (scope?: 'all' | 'boot') => number;
-  bsod: { stopCode: string; file: string } | null;
+  bsod: { stopCode: string; file: string; toRecovery?: boolean } | null;
   rebootFromBsod: () => void;
-  bootFailure: SysDep[] | null;
+  recovery: RecoveryState | null;
+  openRecovery: (reason?: RecoveryReason) => void;
+  crashGlitch: { stopCode: string; file: string } | null;
+  finishCrashGlitch: () => void;
 
   // Alt+Tab Switcher
   isAltTabOpen: boolean;
@@ -159,10 +169,11 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isRestarting, setIsRestarting] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [systemDialog, setSystemDialog] = useState<SystemDialogState | null>(null);
-  const [bsod, setBsod] = useState<{ stopCode: string; file: string } | null>(null);
-  const [bootFailure, setBootFailure] = useState<SysDep[] | null>(() => {
+  const [bsod, setBsod] = useState<{ stopCode: string; file: string; toRecovery?: boolean } | null>(null);
+  const [crashGlitch, setCrashGlitch] = useState<{ stopCode: string; file: string } | null>(null);
+  const [recovery, setRecovery] = useState<RecoveryState | null>(() => {
     const broken = computeIntegrity(getInitialFileSystem()).bootBroken;
-    return broken.length ? broken : null;
+    return broken.length ? { reason: 'boot' } : null;
   });
 
   // Settings
@@ -208,7 +219,7 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         if (idbFiles && idbFiles.length > 0) {
           setFileSystem(migrateSystemContent(idbFiles));
           const broken = computeIntegrity(idbFiles).bootBroken;
-          if (broken.length) setBootFailure(broken);
+          if (broken.length) setRecovery({ reason: 'boot' });
         }
       } catch (e) {
         console.warn('Initial IndexedDB load warning:', e);
@@ -651,13 +662,18 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     return newItem;
   }, [fileSystem]);
 
-  const triggerBsod = useCallback((dep: SysDep) => {
+  const triggerBsodRaw = useCallback((stopCode: string, file: string, toRecovery: boolean = false) => {
     closeAllPopups();
     setSystemDialog(null);
     setWindows([]);
     setProcesses(BASE_DAEMON_PROCESSES);
-    setBsod({ stopCode: dep.stopCode || 'CRITICAL_PROCESS_DIED', file: dep.name });
+    setBsod({ stopCode, file, toRecovery });
   }, [closeAllPopups]);
+
+  const triggerBsod = useCallback(
+    (dep: SysDep) => triggerBsodRaw(dep.stopCode || 'CRITICAL_PROCESS_DIED', dep.name),
+    [triggerBsodRaw]
+  );
 
   const deleteFSItem = useCallback((id: string, force: boolean = false): boolean => {
     const target = fileSystem.find((f) => f.id === id);
@@ -744,6 +760,29 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     setSystemDialog(null);
     if (cb) cb();
   }, [systemDialog]);
+
+  // More than 25 user processes at the same time: glitch screen, then blue screen, then recovery
+  useEffect(() => {
+    if (crashGlitch || bsod || recovery) return;
+    const count = processes.filter((p) => !p.isSystem).length;
+    if (count > MAX_USER_PROCESSES) {
+      closeAllPopups();
+      setSystemDialog(null);
+      sounds.playError();
+      setCrashGlitch({ stopCode: 'KERNEL_PROCESS_TABLE_OVERFLOW', file: 'kernel.sys' });
+    }
+  }, [processes, crashGlitch, bsod, recovery, closeAllPopups]);
+
+  const finishCrashGlitch = useCallback(() => {
+    const g = crashGlitch;
+    setCrashGlitch(null);
+    if (g) triggerBsodRaw(g.stopCode, g.file, true);
+  }, [crashGlitch, triggerBsodRaw]);
+
+  const openRecovery = useCallback((reason: RecoveryReason = 'manual') => {
+    closeAllPopups();
+    setRecovery({ reason });
+  }, [closeAllPopups]);
 
   const renameFSItem = useCallback((id: string, newName: string) => {
     setFileSystem((prev) =>
@@ -870,25 +909,30 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       setIsRestarting(false);
       const broken = computeIntegrity(fsRef.current).bootBroken;
       if (broken.length > 0) {
-        setBootFailure(broken); // Boot-critical file missing: recovery screen
+        setRecovery({ reason: 'boot' }); // Boot-critical file missing: recovery menu
         return;
       }
-      setBootFailure(null);
+      setRecovery(null);
       setIsLocked(true); // Return to lock screen as requested
       sounds.playStartup();
     }, 2200);
   }, [closeAllPopups]);
 
   const rebootFromBsod = useCallback(() => {
+    const toRecovery = bsod?.toRecovery;
     setBsod(null);
     const broken = computeIntegrity(fsRef.current).bootBroken;
     if (broken.length > 0) {
-      setBootFailure(broken);
+      setRecovery({ reason: 'boot' });
+      return;
+    }
+    if (toRecovery) {
+      setRecovery({ reason: 'crash' });
       return;
     }
     setIsLocked(true);
     sounds.playStartup();
-  }, []);
+  }, [bsod]);
 
   const triggerSystemReset = useCallback(async (pin1: string, pin2: string): Promise<{ success: boolean; error?: string }> => {
     // If PIN is configured, verify both matches and matches current PIN
@@ -918,7 +962,7 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       setProcesses(BASE_DAEMON_PROCESSES);
       setStickyNotes([]);
       setNotifications([]);
-      setBootFailure(null);
+      setRecovery(null);
       
       const resetSettingsObj: SystemSettings = {
         ...DEFAULT_SETTINGS,
@@ -1058,7 +1102,10 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         repairSystem,
         bsod,
         rebootFromBsod,
-        bootFailure,
+        recovery,
+        openRecovery,
+        crashGlitch,
+        finishCrashGlitch,
 
         isAltTabOpen,
         altTabIndex

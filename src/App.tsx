@@ -12,14 +12,15 @@ import { AltTabSwitcher } from './components/AltTabSwitcher';
 import { LockScreen } from './components/LockScreen';
 import { SetupWizard } from './components/SetupWizard/SetupWizard';
 import { SystemBootOverlay } from './components/SystemBootOverlay';
-import { SystemDialog, BsodScreen, BootFailureScreen } from './components/SystemScreens';
+import { SystemDialog, BsodScreen, RecoveryScreen, CrashGlitchScreen } from './components/SystemScreens';
 
 const OSMainWorkspace: React.FC = () => {
   const { windows, isSleeping, setSleeping, settings } = useOS();
 
   return (
+    <>
     <div
-      id="cloud-next-os-root"
+      id="axion-os-root"
       style={{
         filter: `brightness(${settings.brightness}%)`,
       }}
@@ -53,7 +54,7 @@ const OSMainWorkspace: React.FC = () => {
 
       {/* System errors: dialogs, blue screen, recovery */}
       <SystemDialog />
-      <BootFailureScreen />
+      <RecoveryScreen />
       <BsodScreen />
 
       {/* Sleep Screen Overlay */}
@@ -69,6 +70,8 @@ const OSMainWorkspace: React.FC = () => {
         </div>
       )}
     </div>
+    <CrashGlitchScreen />
+    </>
   );
 };
 

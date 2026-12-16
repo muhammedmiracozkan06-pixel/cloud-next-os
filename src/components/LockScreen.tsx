@@ -6,7 +6,7 @@ import { getTranslation } from '../utils/translations';
 import { WALLPAPERS } from '../utils/themes';
 
 export const LockScreen: React.FC = () => {
-  const { isLocked, unlockScreen, settings, restartSystem, sleepSystem } = useOS();
+  const { isLocked, unlockScreen, settings, restartOS, setSleeping, openRecovery } = useOS();
   const lang = settings.language || 'tr';
   const t = (key: string, fallback?: string) => getTranslation(lang, key, fallback);
 
@@ -19,6 +19,19 @@ export const LockScreen: React.FC = () => {
     const timer = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // F8 on the lock screen opens the Recovery Menu
+  useEffect(() => {
+    if (!isLocked) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'F8') {
+        e.preventDefault();
+        openRecovery('manual');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isLocked, openRecovery]);
 
   if (!isLocked) return null;
 
@@ -174,18 +187,25 @@ export const LockScreen: React.FC = () => {
 
           <div className="flex items-center gap-3 bg-white/10 backdrop-blur-xl border border-white/15 px-4 py-2 rounded-2xl shadow-lg">
             <button
-              onClick={() => sleepSystem()}
+              onClick={() => setSleeping(true)}
               className="p-1.5 hover:bg-white/15 rounded-lg text-white/80 hover:text-white transition-colors"
               title={t('sleep', 'Sleep')}
             >
               <Icon name="Moon" size={16} />
             </button>
             <button
-              onClick={() => restartSystem()}
+              onClick={() => restartOS()}
               className="p-1.5 hover:bg-white/15 rounded-lg text-white/80 hover:text-white transition-colors"
               title={t('restart', 'Restart')}
             >
               <Icon name="RotateCw" size={16} />
+            </button>
+            <button
+              onClick={() => openRecovery('manual')}
+              className="p-1.5 hover:bg-white/15 rounded-lg text-white/80 hover:text-white transition-colors"
+              title={lang === 'tr' ? 'Kurtarma Menüsü (F8)' : 'Recovery Menu (F8)'}
+            >
+              <Icon name="LifeBuoy" size={16} />
             </button>
             <div className="w-px h-4 bg-white/20" />
             <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
