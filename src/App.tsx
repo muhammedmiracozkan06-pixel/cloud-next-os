@@ -12,6 +12,7 @@ import { AltTabSwitcher } from './components/AltTabSwitcher';
 import { LockScreen } from './components/LockScreen';
 import { SetupWizard } from './components/SetupWizard/SetupWizard';
 import { SystemBootOverlay } from './components/SystemBootOverlay';
+import { SystemDialog, BsodScreen, BootFailureScreen } from './components/SystemScreens';
 
 const OSMainWorkspace: React.FC = () => {
   const { windows, isSleeping, setSleeping, settings } = useOS();
@@ -50,6 +51,11 @@ const OSMainWorkspace: React.FC = () => {
       {/* System Restart / Reset Visual Boot Sequence */}
       <SystemBootOverlay />
 
+      {/* System errors: dialogs, blue screen, recovery */}
+      <SystemDialog />
+      <BootFailureScreen />
+      <BsodScreen />
+
       {/* Sleep Screen Overlay */}
       {isSleeping && (
         <div
@@ -58,7 +64,7 @@ const OSMainWorkspace: React.FC = () => {
           className="fixed inset-0 z-[9999999] bg-black flex flex-col items-center justify-center cursor-pointer select-none text-slate-500 text-xs"
         >
           <div className="w-3 h-3 rounded-full bg-slate-700 animate-ping mb-3" />
-          <p>Cloud next OS 3.9 Uyku Modunda</p>
+          <p>Axion OS 7.0 Uyku Modunda</p>
           <p className="text-[10px] text-slate-600 mt-1">Uyanmak için herhangi bir yere tıklayın</p>
         </div>
       )}

@@ -29,12 +29,12 @@ export const INITIAL_FS: FSItem[] = [
     size: 2048576,
     createdAt: Date.now(),
     updatedAt: Date.now(),
-    content: `[CLOUDNEXT_MICROKERNEL_V70_BINARY_HEADER]
+    content: `[AXION_MICROKERNEL_V70_BINARY_HEADER]
 ARCH: x86_64_WASM_QUANTUM
 BUILD: 2026.08.17-RELEASE-7.0
 SCHEDULER: RealTimePriorityScheduler (512 Cores)
 MEMORY_MANAGER: VirtualPagedHypervisor (PageSize: 4KB)
-SECURITY: NextDefender Kernel Guard (State: ACTIVE)
+SECURITY: Axion Defender Kernel Guard (State: ACTIVE)
 STATUS: KERNEL_INTEGRITY_VERIFIED_100%`
   },
   {
@@ -48,7 +48,7 @@ STATUS: KERNEL_INTEGRITY_VERIFIED_100%`
     createdAt: Date.now(),
     updatedAt: Date.now(),
     content: `UEFI_BOOT_BLOCK_SIGNATURE=0xAA55
-TARGET_OS=CloudNextOS_7.0
+TARGET_OS=AxionOS_7.0
 BOOT_ORDER=NVMe_SSD_0 -> CLOUD_RECOVERY`
   },
   {
@@ -61,9 +61,9 @@ BOOT_ORDER=NVMe_SSD_0 -> CLOUD_RECOVERY`
     size: 420,
     createdAt: Date.now(),
     updatedAt: Date.now(),
-    content: `# Cloud next OS Local DNS Host Mapping
+    content: `# Axion OS Local DNS Host Mapping
 127.0.0.1       localhost
-127.0.0.1       cloud-next.internal
+127.0.0.1       axion.internal
 10.0.0.1        gateway.cloud.mesh
 10.0.0.254      auth.defender.sec
 0.0.0.0         telemetry.tracking.blocked`
@@ -80,7 +80,7 @@ BOOT_ORDER=NVMe_SSD_0 -> CLOUD_RECOVERY`
     size: 890000,
     createdAt: Date.now(),
     updatedAt: Date.now(),
-    content: `Cloud Next Command Prompt Interpreter v7.0
+    content: `Axion Command Prompt Interpreter v7.0
 Binary Executable x64`
   },
   {
@@ -221,7 +221,7 @@ ZeroDayShield=ACTIVE`
 [00:00.042] Loading WebKernel Quantum 7.0 ... OK
 [00:00.115] Initializing IndexedDB NVMe Virtual Storage ... MOUNTED (C:)
 [00:00.180] Loading WebGPU Compositor and Glass Shaders ... OK
-[00:00.240] Starting NextDefender Real-time Threat Guard ... RUNNING
+[00:00.240] Starting Axion Defender Real-time Threat Guard ... RUNNING
 [00:00.310] Starting System Daemons (p_kernel, p_wm, p_fs, p_net, p_audio) ... ALL HEALTHY
 [00:00.395] User Desktop Session Established. Status: 100% READY.`
   },
@@ -236,7 +236,7 @@ ZeroDayShield=ACTIVE`
     createdAt: Date.now(),
     updatedAt: Date.now(),
     content: `[SECURITY_EVENT_AUDIT]
-Event ID 1001: NextDefender Firewall engaged. Zero unauthorized inbound packets.
+Event ID 1001: Axion Defender Firewall engaged. Zero unauthorized inbound packets.
 Event ID 1002: Memory integrity scan passed with zero anomalies.
 Event ID 1003: BitLocker NVMe Encryption Key loaded securely.`
   },
@@ -253,19 +253,19 @@ Event ID 1003: BitLocker NVMe Encryption Key loaded securely.`
     createdAt: Date.now(),
     updatedAt: Date.now(),
     content: `===========================================
-  Cloud next OS 7.0 - Cloud Operating System
+  Axion OS 7.0 - Cloud Operating System
 ===========================================
 
-Welcome to Cloud next OS 7.0! A fast, modern operating system running in your browser with persistent virtual storage.
+Welcome to Axion OS 7.0! A fast, modern operating system running in your browser with persistent virtual storage.
 
 Features:
-• NextDefender Security Center & Cloud Antivirus Protection
+• Axion Defender Security Center & Cloud Antivirus Protection
 • IndexedDB NVMe Real Persistent Virtual File System
 • System Context Menu (Desktop, Files, Taskbar)
 • Task Manager (taskmgr) - Live CPU/RAM charts, actual storage metrics
 • File Explorer - Create, view, edit, download and upload files
 • Terminal / CLI - Full command-line suite (neofetch, matrix, ps, kill, curl, idb...)
-• NextPad, Web Browser, Calculator, NextPaint, Sticky Notes
+• AxionPad, Web Browser, Calculator, AxionPaint, Sticky Notes
 • Lo-Fi Ambient Synthesizer & Visualizer
 • Minesweeper Retro Game
 • Dynamic multi-language support (English, Türkçe, Deutsch, Français, Español)
@@ -286,11 +286,11 @@ Shortcuts:
     size: 320,
     createdAt: Date.now(),
     updatedAt: Date.now(),
-    content: `[Cloud next OS v7.0 Enterprise Edition]
+    content: `[Axion OS v7.0 Enterprise Edition]
 Kernel: WebKernel x86_64 Cloud Engine v7.0
 Memory: 16.00 GB DDR5 Virtual Hyper-Memory
 Storage: IndexedDB NVMe SSD (Persistent & Encrypted)
-Security: NextDefender AI Real-Time Protection (Active)
+Security: Axion Defender AI Real-Time Protection (Active)
 Graphics: WebGPU Quantum Engine v7.0
 Network: 10 Gbps Fiber Cloud Link (Active)
 Status: System 100% Stable and Secure`
@@ -307,8 +307,8 @@ Status: System 100% Stable and Secure`
     size: 240,
     createdAt: Date.now(),
     updatedAt: Date.now(),
-    content: `1. Cloud next OS 7.0 Architecture Deployment [Completed]
-2. NextDefender Security & Firewall Integration [Completed]
+    content: `1. Axion OS 7.0 Architecture Deployment [Completed]
+2. Axion Defender Security & Firewall Integration [Completed]
 3. IndexedDB Persistent NVMe Storage & Real Quota Engine [Completed]
 4. Multi-language isolation and high-performance UI [Completed]
 5. Out-of-Box Setup Wizard & System Reset Engine [Completed]`
@@ -323,7 +323,7 @@ Status: System 100% Stable and Secure`
     size: 180,
     createdAt: Date.now(),
     updatedAt: Date.now(),
-    content: `// Cloud Next OS Server Benchmark Script
+    content: `// Axion OS Server Benchmark Script
 async function runDiagnostic() {
   console.log("Measuring server latency...");
   const latency = Math.floor(Math.random() * 15) + 5;
@@ -334,8 +334,8 @@ async function runDiagnostic() {
   // Downloads
   {
     id: 'sample-download',
-    name: 'cloud_setup_patch.zip',
-    path: 'C:/Downloads/cloud_setup_patch.zip',
+    name: 'axion_setup_patch.zip',
+    path: 'C:/Downloads/axion_setup_patch.zip',
     type: 'file',
     parentId: 'downloads',
     fileType: 'code',
@@ -346,13 +346,23 @@ async function runDiagnostic() {
   }
 ];
 
+/** Rebrand system file text saved by older versions (Cloud Next OS -> Axion OS), never touching deletions. */
+export function migrateSystemContent(items: FSItem[]): FSItem[] {
+  const oldBrand = /Cloud ?[Nn]ext|CLOUDNEXT/;
+  return items.map((item) => {
+    if (item.type !== 'file' || !item.content || !oldBrand.test(item.content)) return item;
+    const original = INITIAL_FS.find((f) => f.id === item.id);
+    return original ? { ...item, content: original.content } : item;
+  });
+}
+
 export function getInitialFileSystem(): FSItem[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cloud_next_os_vfs_v39');
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+        return migrateSystemContent(parsed);
       }
     }
   } catch (e) {

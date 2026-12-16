@@ -169,7 +169,7 @@ export const LockScreen: React.FC = () => {
         <div className="relative z-10 flex items-center justify-between text-xs text-white/70">
           <div className="flex items-center gap-2">
             <Icon name="Shield" size={16} className="text-sky-400" />
-            <span className="font-medium">{t('securityGuardInfo', 'Cloud next OS 7.0 NextDefender')}</span>
+            <span className="font-medium">{t('securityGuardInfo', 'Axion OS 7.0 Axion Defender')}</span>
           </div>
 
           <div className="flex items-center gap-3 bg-white/10 backdrop-blur-xl border border-white/15 px-4 py-2 rounded-2xl shadow-lg">

@@ -228,10 +228,10 @@ export const BrowserApp: React.FC = () => {
             <div className="py-6">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-500 text-xs mb-3 font-semibold">
                 <Globe size={14} />
-                <span>CloudBrowser v7.0 • Fast Secure Engine</span>
+                <span>AxionBrowser v7.0 • Fast Secure Engine</span>
               </div>
               <h2 className={`text-2xl font-bold mb-2 ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                {t('app_browser_name', 'CloudBrowser')}
+                {t('app_browser_name', 'AxionBrowser')}
               </h2>
               <p className={`text-xs max-w-md mx-auto ${isLight ? 'text-slate-500' : 'text-zinc-400'}`}>
                 {t('app_browser_desc', 'Fast and secure cloud web browser.')}

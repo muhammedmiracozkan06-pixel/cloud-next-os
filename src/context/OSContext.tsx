@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react';
 import { 
   WindowState, 
   WindowId, 
@@ -11,9 +11,20 @@ import {
   StickyNote 
 } from '../types';
 import { APPS } from '../utils/appsList';
-import { getInitialFileSystem, saveFileSystemToStorage, INITIAL_FS } from '../utils/fileSystem';
+import { getInitialFileSystem, saveFileSystemToStorage, migrateSystemContent, INITIAL_FS } from '../utils/fileSystem';
 import { saveSettingsToIDB, loadSettingsFromIDB, loadFileSystemFromIDB, resetAllIndexedDB } from '../utils/indexedDB';
 import { sounds } from '../utils/audio';
+import { computeIntegrity, depsForItems, repairSystemFiles, tx, SysDep } from '../utils/systemIntegrity';
+
+export interface SystemDialogState {
+  kind: 'confirm' | 'error';
+  title: string;
+  message: string;
+  details?: string[];
+  code?: string;
+  onConfirm?: () => void;
+  offerRepair?: boolean;
+}
 
 interface OSContextType {
   // Windows
@@ -48,7 +59,7 @@ interface OSContextType {
   fileSystem: FSItem[];
   createFile: (name: string, parentId: string, content?: string, fileType?: any) => FSItem;
   createFolder: (name: string, parentId: string) => FSItem;
-  deleteFSItem: (id: string) => void;
+  deleteFSItem: (id: string, force?: boolean) => boolean;
   renameFSItem: (id: string, newName: string) => void;
   updateFileContent: (id: string, content: string) => void;
   importFileToVFS: (file: File, parentId: string) => Promise<FSItem>;
@@ -85,6 +96,15 @@ interface OSContextType {
   isResetting: boolean;
   triggerSystemReset: (pin1: string, pin2: string) => Promise<{ success: boolean; error?: string }>;
 
+  // System integrity (Windows-like file dependencies)
+  systemDialog: SystemDialogState | null;
+  dismissSystemDialog: () => void;
+  confirmSystemDialog: () => void;
+  repairSystem: (scope?: 'all' | 'boot') => number;
+  bsod: { stopCode: string; file: string } | null;
+  rebootFromBsod: () => void;
+  bootFailure: SysDep[] | null;
+
   // Alt+Tab Switcher
   isAltTabOpen: boolean;
   altTabIndex: number;
@@ -104,7 +124,7 @@ const DEFAULT_SETTINGS: SystemSettings = {
   showDesktopIcons: true,
   taskbarAlignment: 'left',
   lockPin: '',
-  username: 'Cloud Administrator',
+  username: 'Axion Administrator',
   userAvatar: 'Cloud',
   language: 'tr',
   cursorStyle: 'default',
@@ -114,7 +134,7 @@ const DEFAULT_SETTINGS: SystemSettings = {
 };
 
 const BASE_DAEMON_PROCESSES: ProcessItem[] = [
-  { id: 'p_kernel', name: 'Cloud Next MicroKernel', appId: 'system', pid: 4, cpu: 1.2, memory: 184, disk: 0.1, network: 0.4, status: 'Running', isSystem: true },
+  { id: 'p_kernel', name: 'Axion MicroKernel', appId: 'system', pid: 4, cpu: 1.2, memory: 184, disk: 0.1, network: 0.4, status: 'Running', isSystem: true },
   { id: 'p_wm', name: 'Desktop Window Compositor', appId: 'system', pid: 142, cpu: 2.1, memory: 240, disk: 0.0, network: 0.1, status: 'Running', isSystem: true },
   { id: 'p_fs', name: 'Virtual NVMe Storage Daemon', appId: 'system', pid: 210, cpu: 0.4, memory: 92, disk: 0.5, network: 0.0, status: 'Running', isSystem: true },
   { id: 'p_net', name: 'Cloud 10G Mesh Adapter', appId: 'system', pid: 388, cpu: 0.2, memory: 64, disk: 0.0, network: 1.4, status: 'Running', isSystem: true },
@@ -138,6 +158,12 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isSleeping, setSleeping] = useState(false);
   const [isRestarting, setIsRestarting] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
+  const [systemDialog, setSystemDialog] = useState<SystemDialogState | null>(null);
+  const [bsod, setBsod] = useState<{ stopCode: string; file: string } | null>(null);
+  const [bootFailure, setBootFailure] = useState<SysDep[] | null>(() => {
+    const broken = computeIntegrity(getInitialFileSystem()).bootBroken;
+    return broken.length ? broken : null;
+  });
 
   // Settings
   const [settings, setSettings] = useState<SystemSettings>(() => {
@@ -167,9 +193,8 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   // Sound sync
   useEffect(() => {
-    sounds.setEnabled(settings.soundEnabled);
     sounds.setVolume(settings.volume);
-  }, [settings.soundEnabled, settings.volume]);
+  }, [settings.volume]);
 
   // Load persistent data from IndexedDB on startup
   useEffect(() => {
@@ -181,7 +206,9 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         }
         const idbFiles = await loadFileSystemFromIDB();
         if (idbFiles && idbFiles.length > 0) {
-          setFileSystem(idbFiles);
+          setFileSystem(migrateSystemContent(idbFiles));
+          const broken = computeIntegrity(idbFiles).bootBroken;
+          if (broken.length) setBootFailure(broken);
         }
       } catch (e) {
         console.warn('Initial IndexedDB load warning:', e);
@@ -223,6 +250,26 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     saveFileSystemToStorage(fileSystem);
   }, [fileSystem]);
 
+  // System integrity: which system files are missing and what that breaks
+  const fsRef = useRef(fileSystem);
+  fsRef.current = fileSystem;
+  const integrity = useMemo(() => computeIntegrity(fileSystem), [fileSystem]);
+  const lang = settings.language;
+
+  // Missing audio driver silences every system sound
+  useEffect(() => {
+    sounds.setEnabled(settings.soundEnabled && !integrity.audioBroken);
+  }, [settings.soundEnabled, integrity.audioBroken]);
+
+  // Missing display driver -> Basic Display Adapter (no glass, no effects)
+  const effectiveSettings = useMemo<SystemSettings>(
+    () =>
+      integrity.graphicsBroken
+        ? ({ ...settings, liquidGlass: false, visualEffects: false, liquidGlassEffect: false } as SystemSettings)
+        : settings,
+    [settings, integrity.graphicsBroken]
+  );
+
   // Processes for Task Manager
   const [processes, setProcesses] = useState<ProcessItem[]>(BASE_DAEMON_PROCESSES);
 
@@ -230,7 +277,7 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [notifications, setNotifications] = useState<NotificationItem[]>([
     {
       id: 'welcome-notif',
-      title: 'Cloud next OS 7.0',
+      title: 'Axion OS 7.0',
       message: 'System loaded successfully. All virtual services operational.',
       type: 'success',
       timestamp: Date.now(),
@@ -346,10 +393,28 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   const openWindow = useCallback(
     (appId: string, props: Record<string, any> = {}, customTitle?: string): WindowId => {
+      const appDef = APPS[appId];
+      const blocker = integrity.allBlocked || integrity.blockedApps[appId];
+      if (blocker) {
+        closeAllPopups();
+        sounds.playError();
+        const appName = appDef?.name || appId;
+        setSystemDialog({
+          kind: 'error',
+          title: tx(lang, 'Uygulama başlatılamadı', 'Application could not start'),
+          message: tx(
+            lang,
+            `${appName} başlatılamıyor çünkü ${blocker.name} dosyası eksik veya bulunamıyor. ${blocker.impact.tr}`,
+            `${appName} cannot start because ${blocker.name} is missing or cannot be found. ${blocker.impact.en}`
+          ),
+          code: blocker.blocks === 'all' ? '0xc0000135 (STATUS_DLL_NOT_FOUND)' : '0xc0000139 (STATUS_ENTRYPOINT_NOT_FOUND)',
+          offerRepair: true,
+        });
+        return '';
+      }
       closeAllPopups();
       sounds.playClick();
 
-      const appDef = APPS[appId];
       const winId = `${appId}_${Date.now()}`;
       const defaultWidth = appDef?.defaultWidth || 640;
       const defaultHeight = appDef?.defaultHeight || 460;
@@ -398,7 +463,7 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
       return winId;
     },
-    [windows.length, highestZ, closeAllPopups]
+    [windows.length, highestZ, closeAllPopups, integrity, lang]
   );
 
   const closeWindow = useCallback(
@@ -586,23 +651,99 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     return newItem;
   }, [fileSystem]);
 
-  const deleteFSItem = useCallback((id: string) => {
+  const triggerBsod = useCallback((dep: SysDep) => {
+    closeAllPopups();
+    setSystemDialog(null);
+    setWindows([]);
+    setProcesses(BASE_DAEMON_PROCESSES);
+    setBsod({ stopCode: dep.stopCode || 'CRITICAL_PROCESS_DIED', file: dep.name });
+  }, [closeAllPopups]);
+
+  const deleteFSItem = useCallback((id: string, force: boolean = false): boolean => {
     const target = fileSystem.find((f) => f.id === id);
-    if (target?.isProtected) {
+    if (!target) return false;
+    if (target.isProtected) {
       sounds.playError();
-      addNotification('Hata', 'Korumalı sistem dizini veya dosyası silinemez!', 'error', 'AlertTriangle');
-      return;
+      addNotification(
+        tx(lang, 'Hata', 'Error'),
+        tx(lang, 'Korumalı sistem dizini veya dosyası silinemez!', 'Protected system folders and files cannot be deleted!'),
+        'error',
+        'AlertTriangle'
+      );
+      return false;
     }
-    sounds.playTrash();
-    // Recursively delete children if folder
+    // Recursively collect children if folder
     const collectIdsToDelete = (targetId: string): string[] => {
       const children = fileSystem.filter((f) => f.parentId === targetId);
       const childIds = children.flatMap((c) => collectIdsToDelete(c.id));
       return [targetId, ...childIds];
     };
     const idsToDelete = new Set(collectIdsToDelete(id));
+    const affected = depsForItems(fileSystem.filter((f) => idsToDelete.has(f.id)));
+
+    // System files need an explicit confirmation that lists what will break
+    if (affected.length > 0 && !force) {
+      sounds.playError();
+      setSystemDialog({
+        kind: 'confirm',
+        title: tx(lang, 'Sistem dosyasını sil', 'Delete system file'),
+        message: tx(
+          lang,
+          `"${target.name}" bir sistem dosyasıdır. Silmek Axion OS'in kararsızlaşmasına neden olabilir. Yine de silmek istiyor musunuz?`,
+          `"${target.name}" is a system file. Deleting it may make Axion OS unstable. Do you still want to delete it?`
+        ),
+        details: affected.map((d) => `${d.name}: ${tx(lang, d.impact.tr, d.impact.en)}`),
+        onConfirm: () => {
+          deleteFSItem(id, true);
+        },
+      });
+      return false;
+    }
+
+    sounds.playTrash();
     setFileSystem((prev) => prev.filter((item) => !idsToDelete.has(item.id)));
-  }, [fileSystem, addNotification]);
+
+    const crash = affected.find((d) => d.stopCode);
+    if (crash) {
+      triggerBsod(crash);
+    } else {
+      affected.forEach((d) => {
+        addNotification(
+          tx(lang, 'Sistem dosyası silindi', 'System file deleted'),
+          `${d.name}: ${tx(lang, d.impact.tr, d.impact.en)}`,
+          'warning',
+          'AlertTriangle'
+        );
+      });
+    }
+    return true;
+  }, [fileSystem, addNotification, lang, triggerBsod]);
+
+  const repairSystem = useCallback((scope: 'all' | 'boot' = 'all'): number => {
+    const result = repairSystemFiles(fsRef.current, scope);
+    if (result.restored.length > 0) {
+      setFileSystem(result.fs);
+      sounds.playStartup();
+      addNotification(
+        tx(lang, 'Sistem Dosyası Denetleyicisi', 'System File Checker'),
+        tx(
+          lang,
+          `${result.restored.length} sistem dosyası onarıldı: ${result.restored.map((d) => d.name).join(', ')}`,
+          `${result.restored.length} system file(s) repaired: ${result.restored.map((d) => d.name).join(', ')}`
+        ),
+        'success',
+        'Activity'
+      );
+    }
+    return result.restored.length;
+  }, [addNotification, lang]);
+
+  const dismissSystemDialog = useCallback(() => setSystemDialog(null), []);
+  const confirmSystemDialog = useCallback(() => {
+    const cb = systemDialog?.onConfirm;
+    setSystemDialog(null);
+    if (cb) cb();
+  }, [systemDialog]);
 
   const renameFSItem = useCallback((id: string, newName: string) => {
     setFileSystem((prev) =>
@@ -727,10 +868,27 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
     setTimeout(() => {
       setIsRestarting(false);
+      const broken = computeIntegrity(fsRef.current).bootBroken;
+      if (broken.length > 0) {
+        setBootFailure(broken); // Boot-critical file missing: recovery screen
+        return;
+      }
+      setBootFailure(null);
       setIsLocked(true); // Return to lock screen as requested
       sounds.playStartup();
     }, 2200);
   }, [closeAllPopups]);
+
+  const rebootFromBsod = useCallback(() => {
+    setBsod(null);
+    const broken = computeIntegrity(fsRef.current).bootBroken;
+    if (broken.length > 0) {
+      setBootFailure(broken);
+      return;
+    }
+    setIsLocked(true);
+    sounds.playStartup();
+  }, []);
 
   const triggerSystemReset = useCallback(async (pin1: string, pin2: string): Promise<{ success: boolean; error?: string }> => {
     // If PIN is configured, verify both matches and matches current PIN
@@ -760,6 +918,7 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       setProcesses(BASE_DAEMON_PROCESSES);
       setStickyNotes([]);
       setNotifications([]);
+      setBootFailure(null);
       
       const resetSettingsObj: SystemSettings = {
         ...DEFAULT_SETTINGS,
@@ -866,7 +1025,7 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         updateFileContent,
         importFileToVFS,
 
-        settings,
+        settings: effectiveSettings,
         updateSettings,
 
         contextMenu,
@@ -892,6 +1051,14 @@ export const OSProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         isRestarting,
         isResetting,
         triggerSystemReset,
+
+        systemDialog,
+        dismissSystemDialog,
+        confirmSystemDialog,
+        repairSystem,
+        bsod,
+        rebootFromBsod,
+        bootFailure,
 
         isAltTabOpen,
         altTabIndex

@@ -110,11 +110,11 @@ export const FileExplorerApp: React.FC<{ initialFolderId?: string }> = ({ initia
       navigateTo(item.id);
     } else {
       if (item.fileType === 'txt' || item.name.endsWith('.txt') || item.name.endsWith('.js') || item.name.endsWith('.json') || item.name.endsWith('.md')) {
-        openWindow('notepad', { fileId: item.id, initialContent: item.content, fileName: item.name }, `${item.name} - NextPad`);
+        openWindow('notepad', { fileId: item.id, initialContent: item.content, fileName: item.name }, `${item.name} - AxionPad`);
       } else if (item.name.endsWith('.png') || item.name.endsWith('.jpg') || item.fileType === 'image') {
-        openWindow('paint', { fileId: item.id }, `${item.name} - NextPaint`);
+        openWindow('paint', { fileId: item.id }, `${item.name} - AxionPaint`);
       } else {
-        openWindow('notepad', { fileId: item.id, initialContent: item.content, fileName: item.name }, `${item.name} - NextPad`);
+        openWindow('notepad', { fileId: item.id, initialContent: item.content, fileName: item.name }, `${item.name} - AxionPad`);
       }
     }
   };
@@ -169,7 +169,7 @@ export const FileExplorerApp: React.FC<{ initialFolderId?: string }> = ({ initia
       ...(item.type === 'file'
         ? [
             {
-              label: t('editInNotepad', 'Edit in NextPad'),
+              label: t('editInNotepad', 'Edit in AxionPad'),
               icon: 'Edit3',
               action: () => openWindow('notepad', { fileId: item.id, initialContent: item.content, fileName: item.name }),
             },

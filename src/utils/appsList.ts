@@ -17,7 +17,7 @@ export const APPS: Record<string, AppDefinition> = {
   },
   browser: {
     id: 'browser',
-    name: 'CloudBrowser',
+    name: 'AxionBrowser',
     icon: 'Globe',
     category: 'utilities',
     description: 'Hızlı ve güvenli bulut web tarayıcısı.',
@@ -30,7 +30,7 @@ export const APPS: Record<string, AppDefinition> = {
   },
   notepad: {
     id: 'notepad',
-    name: 'NextPad',
+    name: 'AxionPad',
     icon: 'FileText',
     category: 'productivity',
     description: 'Hafif ve güçlü metin ve kod düzenleyicisi.',
@@ -69,7 +69,7 @@ export const APPS: Record<string, AppDefinition> = {
   },
   defender: {
     id: 'defender',
-    name: 'NextDefender Güvenlik',
+    name: 'Axion Defender Güvenlik',
     icon: 'ShieldCheck',
     category: 'system',
     description: 'Bulut antivirüs, gerçek zamanlı koruma ve güvenlik duvarı.',
@@ -108,7 +108,7 @@ export const APPS: Record<string, AppDefinition> = {
   },
   paint: {
     id: 'paint',
-    name: 'NextPaint',
+    name: 'AxionPaint',
     icon: 'Palette',
     category: 'productivity',
     description: 'Çizim yapın, görseller oluşturun ve sanal diske kaydedin.',

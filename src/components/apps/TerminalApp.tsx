@@ -14,6 +14,7 @@ export const TerminalApp: React.FC = () => {
     createFile, 
     createFolder, 
     deleteFSItem, 
+    repairSystem,
     renameFSItem,
     processes, 
     killProcess, 
@@ -25,8 +26,8 @@ export const TerminalApp: React.FC = () => {
     {
       id: 'welcome',
       type: 'system',
-      content: `Cloud next OS Web Terminal [Version 7.0.4.0 x86/x64]
-(c) Cloud next OS Project. Web Virtual Operating System.
+      content: `Axion OS Web Terminal [Version 7.0.4.0 x86/x64]
+(c) Axion OS Project. Web Virtual Operating System.
 
 Type 'apps', 'help', 'neofetch', or 'matrix' to begin.`
     }
@@ -69,32 +70,49 @@ Type 'apps', 'help', 'neofetch', or 'matrix' to begin.`
     let outputLine: TerminalLine | null = null;
 
     switch (command) {
-      case 'bjhos':
-      case 'cloudos':
+      case 'axion':
+      case 'axionos':
       case 'about':
         outputLine = {
           id: 'out_' + Date.now(),
           type: 'output',
           content: `
-   ██████╗██╗      ██████╗ ██╗   ██╗██████╗ 
-  ██╔════╝██║     ██╔═══██╗██║   ██║██╔══██╗
-  ██║     ██║     ██║   ██║██║   ██║██║  ██║
-  ██║     ██║     ██║   ██║██║   ██║██║  ██║
-  ╚██████╗███████╗╚██████╔╝╚██████╔╝██████╔╝
-   ╚═════╝╚══════╝ ╚═════╝  ╚═════╝ ╚═════╝ 
+   █████╗ ██╗  ██╗██╗ ██████╗ ███╗   ██╗
+  ██╔══██╗╚██╗██╔╝██║██╔═══██╗████╗  ██║
+  ███████║ ╚███╔╝ ██║██║   ██║██╔██╗ ██║
+  ██╔══██║ ██╔██╗ ██║██║   ██║██║╚██╗██║
+  ██║  ██║██╔╝ ██╗██║╚██████╔╝██║ ╚████║
+  ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝ ╚═════╝ ╚═╝  ╚═══╝
 
-  Cloud next OS - Modern Web Operating System (v7.0)
+  Axion OS - Modern Web Operating System (v7.0)
   Virtual Storage: IndexedDB VFS
   Theme Engine: Liquid Glass & Light/Dark Mode
           `
         };
         break;
 
+      case 'sfc': {
+        if (args[0]?.toLowerCase() !== '/scannow') {
+          outputLine = { id: 'out_' + Date.now(), type: 'output', content: 'Usage: SFC /SCANNOW' };
+        } else {
+          const repaired = repairSystem('all');
+          outputLine = {
+            id: 'out_' + Date.now(),
+            type: repaired > 0 ? 'success' : 'output',
+            content:
+              repaired > 0
+                ? `Beginning system scan. This process will take some time.\nSystem File Checker found corrupt files and successfully repaired them. (${repaired} file(s) restored)`
+                : 'Beginning system scan. This process will take some time.\nSystem File Checker did not find any integrity violations.'
+          };
+        }
+        break;
+      }
+
       case 'help':
         outputLine = {
           id: 'out_' + Date.now(),
           type: 'output',
-          content: `Cloud next OS Command Reference:
+          content: `Axion OS Command Reference:
   • ABOUT / INFO       : Displays system banner and credentials
   • APPS               : Lists all installed core applications
   • OPEN <appid>       : Launches an application by ID (e.g. OPEN notepad)
@@ -104,6 +122,7 @@ Type 'apps', 'help', 'neofetch', or 'matrix' to begin.`
   • COPY <src> <dest>  : Duplicates file in virtual file system
   • REN / RENAME       : Renames a file or directory
   • DEL / RM <name>    : Deletes file or directory
+  • SFC /SCANNOW       : Scans and repairs missing system files
   • MD / MKDIR <name>  : Creates a new folder
   • TOUCH <name>       : Creates a new empty file
   • CLS / CLEAR        : Clears terminal screen
@@ -124,9 +143,9 @@ Type 'apps', 'help', 'neofetch', or 'matrix' to begin.`
           type: 'output',
           content: `Installed Applications:
   [explorer]     File Manager (IndexedDB VFS)
-  [notepad]      NextPad Text & Markdown Editor
-  [browser]      CloudBrowser Web Navigator
-  [defender]     NextDefender Security Guard
+  [notepad]      AxionPad Text & Markdown Editor
+  [browser]      AxionBrowser Web Navigator
+  [defender]     Axion Defender Security Guard
   [taskmgr]      Task Manager Performance Monitor
   [settings]     System Settings & Appearance
   [terminal]     Command Prompt Terminal
@@ -271,8 +290,10 @@ Type 'apps', 'help', 'neofetch', or 'matrix' to begin.`
         } else {
           const item = fileSystem.find((f) => f.name.toLowerCase() === name.toLowerCase());
           if (item) {
-            deleteFSItem(item.id);
-            outputLine = { id: 'out_' + Date.now(), type: 'success', content: `Deleted: ${name}` };
+            const deleted = deleteFSItem(item.id, true); // terminal runs as Administrator
+            outputLine = deleted
+              ? { id: 'out_' + Date.now(), type: 'success', content: `Deleted: ${name}` }
+              : { id: 'err_' + Date.now(), type: 'error', content: `Access is denied: ${name}` };
           } else {
             outputLine = { id: 'err_' + Date.now(), type: 'error', content: `Could Not Find: ${name}` };
           }
@@ -319,7 +340,7 @@ Type 'apps', 'help', 'neofetch', or 'matrix' to begin.`
         outputLine = {
           id: 'out_' + Date.now(),
           type: 'output',
-          content: `Cloud next OS IP Configuration
+          content: `Axion OS IP Configuration
 
 Ethernet adapter Virtual-Net:
    Connection-specific DNS Suffix  . : cloud.local
@@ -361,7 +382,7 @@ Ethernet adapter Virtual-Net:
           type: 'output',
           content: `
    .----------------.   Host: Cloud-Workstation
-  |  Cloud OS 7.0   |   OS: Cloud next OS 7.0 (Web Edition)
+  |  Cloud OS 7.0   |   OS: Axion OS 7.0 (Web Edition)
   |  React + VFS    |   Kernel: CloudMicroKernel 7.0-TS
   |  Tailwind Aero  |   Uptime: Active Web Session
    '----------------'   Shell: CloudTerminal 7.0

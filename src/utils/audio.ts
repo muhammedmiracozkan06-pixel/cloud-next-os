@@ -1,4 +1,4 @@
-// Web Audio API Sound Engine for Cloud next OS
+// Web Audio API Sound Engine for Axion OS
 
 class SoundManager {
   private ctx: AudioContext | null = null;

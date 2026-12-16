@@ -208,7 +208,7 @@ export const Desktop: React.FC = () => {
           if (file.type === 'folder') {
             openWindow('explorer', { folderId: file.id }, `${file.name} - ${t('app_explorer_name', 'File Explorer')}`);
           } else {
-            openWindow('notepad', { fileId: file.id, initialContent: file.content, fileName: file.name }, `${file.name} - NextPad`);
+            openWindow('notepad', { fileId: file.id, initialContent: file.content, fileName: file.name }, `${file.name} - AxionPad`);
           }
         }
       },
@@ -270,7 +270,7 @@ export const Desktop: React.FC = () => {
                 : 'bg-zinc-900/70 text-zinc-300 border-white/10 shadow-sm'
             }`}
           >
-            Cloud next OS 7.0
+            Axion OS 7.0
           </span>
           <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 font-medium backdrop-blur border border-emerald-500/30">
             10G Online
@@ -338,7 +338,7 @@ export const Desktop: React.FC = () => {
                   if (file.type === 'folder') {
                     openWindow('explorer', { folderId: file.id }, `${file.name} - ${t('app_explorer_name', 'File Explorer')}`);
                   } else {
-                    openWindow('notepad', { fileId: file.id, initialContent: file.content, fileName: file.name }, `${file.name} - NextPad`);
+                    openWindow('notepad', { fileId: file.id, initialContent: file.content, fileName: file.name }, `${file.name} - AxionPad`);
                   }
                 }}
                 onContextMenu={(e) => handleFileContextMenu(e, file)}

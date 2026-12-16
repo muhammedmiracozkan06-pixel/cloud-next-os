@@ -126,7 +126,7 @@ export const AppIcon: React.FC<AppIconProps> = ({
     );
   }
 
-  // App specific royalty-free styled colorful badges for BJH OS
+  // App specific royalty-free styled colorful badges for Axion OS
   switch (id) {
     case 'market':
     case 'appsmarket':

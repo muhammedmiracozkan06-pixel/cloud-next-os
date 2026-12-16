@@ -40,7 +40,7 @@ export const DefenderApp: React.FC = () => {
       id: 'th-1',
       name: 'Trojan.CloudScript.Generic',
       severity: 'medium',
-      path: 'C:/Downloads/cloud_setup_patch.zip',
+      path: 'C:/Downloads/axion_setup_patch.zip',
       detectedAt: 'Yesterday, 18:42',
       status: 'quarantined'
     }
@@ -78,7 +78,7 @@ export const DefenderApp: React.FC = () => {
         setIsScanning(false);
         setLastScanDate('Today, ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
         addNotification(
-          t('defenderTitle', 'NextDefender Guard'),
+          t('defenderTitle', 'Axion Defender Guard'),
           scanType === 'quick' ? 'Quick scan completed. System is secure!' : 'Full system scan completed. No threats detected.',
           'success',
           'ShieldCheck'
@@ -101,7 +101,7 @@ export const DefenderApp: React.FC = () => {
       setDefinitionsVersion('7.0.450');
       setIsUpdatingDefs(false);
       addNotification(
-        t('defenderTitle', 'NextDefender Guard'),
+        t('defenderTitle', 'Axion Defender Guard'),
         'Definitions updated to version v7.0.450 successfully.',
         'success',
         'Check'
@@ -119,7 +119,7 @@ export const DefenderApp: React.FC = () => {
           </div>
           <div>
             <h1 className="font-semibold text-sm text-zinc-100 flex items-center gap-2">
-              <span>{t('defenderTitle', 'NextDefender Guard')}</span>
+              <span>{t('defenderTitle', 'Axion Defender Guard')}</span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
                 v7.0 AI Core
               </span>
@@ -199,7 +199,7 @@ export const DefenderApp: React.FC = () => {
                   <div>
                     <h2 className="text-base font-semibold text-zinc-100">{t('fullyProtected', 'Your System is Fully Protected')}</h2>
                     <p className="text-xs text-zinc-400 mt-0.5">
-                      All cloud kernel layers, NVMe virtual storage, and network interfaces are actively monitored by NextDefender.
+                      All cloud kernel layers, NVMe virtual storage, and network interfaces are actively monitored by Axion Defender.
                     </p>
                     <div className="flex items-center gap-4 mt-2 text-[11px] text-zinc-500">
                       <span>{t('lastScanDate', 'Last scan')}: <strong className="text-zinc-300">{lastScanDate}</strong></span>

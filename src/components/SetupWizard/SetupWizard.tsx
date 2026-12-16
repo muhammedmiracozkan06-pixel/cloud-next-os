@@ -129,7 +129,7 @@ export const SetupWizard: React.FC = () => {
             <div className="w-8 h-8 border-2 border-blue-500/20 border-t-blue-400 rounded-full animate-spin" />
             <div className="text-center space-y-1">
               <div className="text-sm font-semibold text-zinc-100">{rebootReason}</div>
-              <div className="text-xs text-zinc-500 font-mono">Cloud Next OS 7.0 MicroKernel</div>
+              <div className="text-xs text-zinc-500 font-mono">Axion OS 7.0 MicroKernel</div>
             </div>
           </motion.div>
         )}
@@ -137,13 +137,13 @@ export const SetupWizard: React.FC = () => {
 
       {/* Main Wizard Card */}
       <div className="w-full max-w-xl p-8 bg-zinc-900/90 backdrop-blur-3xl border border-zinc-800/90 rounded-3xl shadow-2xl relative z-10">
-        {/* Cloud Next OS Branding Header */}
+        {/* Axion OS Branding Header */}
         <div className="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-800/80">
           <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
             <Icon name="Cloud" size={24} />
           </div>
           <div>
-            <h1 className="text-base font-semibold text-zinc-100">Cloud Next OS 7.0</h1>
+            <h1 className="text-base font-semibold text-zinc-100">Axion OS 7.0</h1>
             <p className="text-xs text-blue-400 font-medium">Enterprise Cloud Workspace</p>
           </div>
           <div className="ml-auto flex items-center gap-1.5 font-mono text-xs text-zinc-500">
@@ -338,7 +338,7 @@ export const SetupWizard: React.FC = () => {
           >
             <div>
               <h2 className="text-xl font-bold text-zinc-100">{t('setupThemeTitle', 'Theme & Appearance')}</h2>
-              <p className="text-xs text-zinc-400 mt-1">{t('setupThemeSubtitle', 'Select your preferred visual mode for Cloud next OS 7.0.')}</p>
+              <p className="text-xs text-zinc-400 mt-1">{t('setupThemeSubtitle', 'Select your preferred visual mode for Axion OS 7.0.')}</p>
             </div>
 
             {/* Theme Cards: Dark vs Light */}

@@ -80,7 +80,7 @@ export const SystemBootOverlay: React.FC = () => {
             </p>
             {isReset && (
               <p className="text-xs text-zinc-400 font-mono tracking-wider">
-                Cloud Next OS 7.0 Enterprise System Reset
+                Axion OS 7.0 Enterprise System Reset
               </p>
             )}
           </motion.div>

@@ -697,7 +697,7 @@ export const SettingsApp: React.FC = () => {
         {/* ABOUT & SYSTEM RESET */}
         {activeNav === 'about' && (
           <div className="space-y-5">
-            <h3 className={`text-base font-semibold ${isLight ? 'text-slate-800' : 'text-white'}`}>{t('aboutOSTitle', 'Cloud next OS 7.0 Enterprise')}</h3>
+            <h3 className={`text-base font-semibold ${isLight ? 'text-slate-800' : 'text-white'}`}>{t('aboutOSTitle', 'Axion OS 7.0 Enterprise')}</h3>
 
             <div className={`p-4 rounded-2xl border space-y-3 ${
               isLight ? 'bg-white border-slate-200 shadow-sm' : 'bg-zinc-900/60 border-zinc-800'
@@ -707,7 +707,7 @@ export const SettingsApp: React.FC = () => {
                   <Icon name="Cloud" size={26} />
                 </div>
                 <div>
-                  <h4 className={`font-bold text-sm ${isLight ? 'text-slate-800' : 'text-white'}`}>Cloud next OS 7.0</h4>
+                  <h4 className={`font-bold text-sm ${isLight ? 'text-slate-800' : 'text-white'}`}>Axion OS 7.0</h4>
                   <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-zinc-400'}`}>Enterprise Cloud Edition x64</p>
                 </div>
               </div>
@@ -719,7 +719,7 @@ export const SettingsApp: React.FC = () => {
                 </div>
                 <div className="py-2 flex justify-between">
                   <span className={isLight ? 'text-slate-500' : 'text-zinc-500'}>Security Engine:</span>
-                  <span className="font-mono text-emerald-500">NextDefender Active Guard</span>
+                  <span className="font-mono text-emerald-500">Axion Defender Active Guard</span>
                 </div>
                 <div className="py-2 flex justify-between">
                   <span className={isLight ? 'text-slate-500' : 'text-zinc-500'}>Storage Architecture:</span>
@@ -757,12 +757,12 @@ export const SettingsApp: React.FC = () => {
               </div>
               <div>
                 <h4 className={`font-bold text-base ${isLight ? 'text-slate-800' : 'text-white'}`}>{t('resetModalTitle', 'Reset System (Security Verification)')}</h4>
-                <p className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-zinc-400'}`}>Cloud next OS 7.0</p>
+                <p className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-zinc-400'}`}>Axion OS 7.0</p>
               </div>
             </div>
 
             <p className={`text-xs mb-4 leading-relaxed ${isLight ? 'text-slate-600' : 'text-zinc-300'}`}>
-              {t('resetModalDesc', 'This will revert Cloud next OS to factory defaults. Please confirm your PIN twice for security:')}
+              {t('resetModalDesc', 'This will revert Axion OS to factory defaults. Please confirm your PIN twice for security:')}
             </p>
 
             {resetError && (

@@ -500,9 +500,9 @@ export const TaskManagerApp: React.FC = () => {
                   <tr>
                     <td className="p-2.5 font-medium flex items-center gap-2">
                       <Icon name="Shield" size={14} className="text-sky-400" />
-                      NextDefender Security Shield
+                      Axion Defender Security Shield
                     </td>
-                    <td className="p-2.5 text-slate-400">Cloud Next Corp.</td>
+                    <td className="p-2.5 text-slate-400">Axion Corp.</td>
                     <td className="p-2.5 text-emerald-400">{t('active', 'Enabled')}</td>
                     <td className="p-2.5 text-slate-400">Low</td>
                   </tr>
@@ -536,7 +536,7 @@ export const TaskManagerApp: React.FC = () => {
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-slate-900 border border-slate-800 rounded-lg">
                 <span className="text-slate-500">{t('osPlatform', 'Operating System')}:</span>
-                <p className="font-semibold text-slate-200 mt-1">Cloud next OS 7.0 Enterprise x64</p>
+                <p className="font-semibold text-slate-200 mt-1">Axion OS 7.0 Enterprise x64</p>
               </div>
               <div className="p-3 bg-slate-900 border border-slate-800 rounded-lg">
                 <span className="text-slate-500">{t('kernelStatus', 'Kernel Status')}:</span>

@@ -176,7 +176,7 @@ export const StartMenu: React.FC = () => {
                     <button
                       key={file.id}
                       onClick={() => {
-                        openWindow('notepad', { fileId: file.id, initialContent: file.content, fileName: file.name }, `${file.name} - NextPad`);
+                        openWindow('notepad', { fileId: file.id, initialContent: file.content, fileName: file.name }, `${file.name} - AxionPad`);
                         setIsStartMenuOpen(false);
                       }}
                       className={`flex items-center gap-2.5 p-2 rounded-xl text-left transition-all border ${
